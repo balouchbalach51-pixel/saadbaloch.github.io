@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>وبلاگ سعد بلوچ</title>
+<style>
+  :root{
+    --bg:#fdfaf6; --surface:#ffffff; --text:#2a2a2a; --muted:#6b6b6b;
+    --accent:#b5572a; --border:#e8e1d6; color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#1b1917; --surface:#242120; --text:#f0ece6; --muted:#a99f93;
+      --accent:#e08a52; --border:#3a3531;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#1b1917; --surface:#242120; --text:#f0ece6; --muted:#a99f93;
+    --accent:#e08a52; --border:#3a3531;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Vazirmatn","Tahoma",system-ui,sans-serif;
+    padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);line-height:1.8;}
+  header{padding:48px 20px 32px;text-align:center;border-bottom:1px solid var(--border);position:relative;}
+  header h1{margin:0 0 8px;font-size:2rem;}
+  header p{margin:0;color:var(--muted);}
+  .top-btn{position:absolute;top:16px;background:var(--accent);color:#fff;border:none;border-radius:8px;
+    padding:8px 14px;font-size:0.85rem;cursor:pointer;}
+  #loginBtn{left:16px;}
+  #adminBtn{left:110px;display:none;}
+  main{max-width:720px;margin:0 auto;padding:32px 20px 80px;}
+  .post{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:24px;position:relative;}
+  .post .date{color:var(--muted);font-size:0.85rem;margin-bottom:6px;}
+  .post h2{margin:0 0 12px;font-size:1.3rem;color:var(--accent);}
+  .post p{margin:0;color:var(--text);white-space:pre-wrap;}
+  .post .edit-row{margin-top:12px;display:none;gap:8px;}
+  .post .edit-row button{font-size:0.8rem;padding:4px 10px;border-radius:6px;border:1px solid var(--border);
+    background:var(--bg);color:var(--text);cursor:pointer;}
+  footer{text-align:center;color:var(--muted);font-size:0.85rem;padding:24px 20px 40px;}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;z-index:50;padding:16px;}
+  .overlay.open{display:flex;}
+  .modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px;width:100%;max-width:360px;}
+  .modal h3{margin:0 0 16px;font-size:1.1rem;}
+  .modal input,.modal textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;
+    background:var(--bg);color:var(--text);font-size:1rem;margin-bottom:12px;box-sizing:border-box;font-family:inherit;}
+  .modal input{direction:ltr;text-align:center;}
+  .modal button.action{width:100%;background:var(--accent);color:#fff;border:none;border-radius:8px;padding:10px;font-size:1rem;cursor:pointer;}
+  .modal .msg{font-size:0.85rem;color:var(--muted);margin-top:10px;text-align:center;}
+  .modal .close{background:none;border:none;color:var(--muted);font-size:0.85rem;cursor:pointer;margin-top:8px;width:100%;}
+  .currencies{max-width:720px;margin:24px auto 0;padding:0 20px;}
+  .currencies h3{font-size:1rem;color:var(--muted);margin-bottom:10px;font-weight:normal;}
+  .curr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;}
+  .curr-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center;}
+  .curr-card .code{font-size:0.75rem;color:var(--muted);}
+  .curr-card .val{font-size:1.05rem;color:var(--accent);font-weight:bold;margin-top:4px;direction:ltr;}
+  .curr-note{font-size:0.75rem;color:var(--muted);margin-top:8px;text-align:center;}
+  .ad-slot{max-width:720px;margin:24px auto;padding:16px 20px;text-align:center;color:var(--muted);
+    border:1px dashed var(--border);border-radius:10px;font-size:0.85rem;}
+  .products{max-width:720px;margin:24px auto 0;padding:0 20px;}
+  .products h3{font-size:1rem;color:var(--muted);margin-bottom:10px;font-weight:normal;}
+  .search-row{display:flex;gap:8px;margin-bottom:14px;}
+  .search-row input{flex:1;padding:10px 12px;border:1px solid var(--border);border-radius:8px;
+    background:var(--surface);color:var(--text);font-size:1rem;}
+  .prod-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;}
+  .prod-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;position:relative;}
+  .prod-card .icon{width:100%;height:72px;display:flex;align-items:center;justify-content:center;
+    background:var(--bg);border-radius:8px;margin-bottom:10px;}
+  .prod-card .icon svg{width:48px;height:48px;}
+  .prod-card .name{font-weight:bold;margin-bottom:6px;}
+  .prod-card .price{color:var(--accent);font-weight:bold;direction:ltr;text-align:left;}
+  .prod-card .prod-edit{display:flex;gap:6px;margin-top:10px;}
+  .prod-card .prod-edit button{font-size:0.75rem;padding:4px 8px;border-radius:6px;border:1px solid var(--border);
+    background:var(--bg);color:var(--text);cursor:pointer;}
+  .add-new-btn{display:block;width:100%;margin-top:12px;padding:10px;border:1px dashed var(--border);
+    border-radius:8px;background:none;color:var(--muted);cursor:pointer;font-size:0.9rem;}
+</style>
+</head>
+<body>
+  <header>
+    <button class="top-btn" id="loginBtn" onclick="openLogin()">ورود</button>
+    <button class="top-btn" id="ownerBtn" onclick="openOwner()" style="left:110px;">ورود به عنوان سعد</button>
+    <button class="top-btn" id="adminBtn" onclick="openAdmin()" style="left:230px;display:none;">پست جدید</button>
+    <h1>وبلاگ سعد بلوچ</h1>
+    <p>یادداشت‌ها، فکرها و چیزهایی که یاد می‌گیرم</p>
+  </header>
+
+  <!-- ورود بازدیدکننده با شماره (نمایشی) -->
+  <div class="overlay" id="loginOverlay">
+    <div class="modal">
+      <div id="stepPhone">
+        <h3>ورود با شماره موبایل</h3>
+        <input type="tel" id="phoneInput" placeholder="09xxxxxxxxx" maxlength="11">
+        <button class="action" onclick="sendCode()">دریافت کد</button>
+        <div class="msg" id="phoneMsg"></div>
+      </div>
+      <div id="stepCode" style="display:none;">
+        <h3>کد تایید رو وارد کن</h3>
+        <input type="text" id="codeInput" placeholder="کد ۴ رقمی" maxlength="4">
+        <button class="action" onclick="verifyCode()">ورود</button>
+        <div class="msg" id="codeMsg"></div>
+      </div>
+      <button class="close" onclick="closeLogin()">بستن</button>
+    </div>
+  </div>
+
+  <!-- ورود مدیر/صاحب سایت -->
+  <div class="overlay" id="ownerOverlay">
+    <div class="modal">
+      <h3>ورود به عنوان سعد</h3>
+      <input type="password" id="ownerPass" placeholder="رمز">
+      <button class="action" onclick="ownerLogin()">ورود</button>
+      <div class="msg" id="ownerMsg"></div>
+      <button class="close" onclick="closeOwner()">بستن</button>
+    </div>
+  </div>
+
+  <!-- پنل ویرایش محصول -->
+  <div class="overlay" id="prodAdminOverlay">
+    <div class="modal">
+      <h3 id="prodAdminTitle">محصول جدید</h3>
+      <input type="text" id="prodName" placeholder="نام محصول (مثلاً PS5)">
+      <input type="text" id="prodPrice" placeholder="قیمت (مثلاً 25,000,000 تومان)">
+      <input type="file" id="prodImageFile" accept="image/*" style="margin-bottom:12px;">
+      <div class="msg" style="margin-top:-6px;margin-bottom:10px;">اختیاری — عکس واقعی محصول رو از گوشی/کامپیوترت انتخاب کن</div>
+      <button class="action" onclick="saveProduct()">ذخیره</button>
+      <div class="msg" id="prodAdminMsg"></div>
+      <button class="close" onclick="closeProdAdmin()">بستن</button>
+    </div>
+  </div>
+
+  <!-- پنل ویرایش پست -->
+  <div class="overlay" id="adminOverlay">
+    <div class="modal">
+      <h3 id="adminTitle">پست جدید</h3>
+      <input type="text" id="postTitle" placeholder="عنوان پست">
+      <textarea id="postBody" rows="5" placeholder="متن پست"></textarea>
+      <button class="action" onclick="savePost()">ذخیره</button>
+      <div class="msg" id="adminMsg"></div>
+      <button class="close" onclick="closeAdmin()">بستن</button>
+    </div>
+  </div>
+
+  <div class="currencies">
+    <h3>نرخ دلار و ارزهای جهانی (زنده)</h3>
+    <div class="curr-grid" id="currGrid">در حال دریافت نرخ‌ها...</div>
+    <div class="curr-note" id="currNote"></div>
+    <h3 style="margin-top:18px;">نرخ بازار آزاد ایران (تومان)</h3>
+    <div class="curr-grid" id="marketGrid"></div>
+    <div class="curr-note" id="marketNote"></div>
+  </div>
+
+  <div class="products">
+    <h3>قیمت محصولات گیمینگ</h3>
+    <div class="search-row">
+      <input type="text" id="prodSearch" placeholder="جستجو (مثلاً PS5، Xbox، کنترلر...)" oninput="renderProducts()">
+    </div>
+    <div class="prod-grid" id="prodGrid"></div>
+    <button class="add-new-btn" id="addProdBtn" onclick="openProdAdmin()" style="display:none;">+ افزودن محصول جدید</button>
+    <button class="add-new-btn" id="exportBtn" onclick="exportData()" style="display:none;">دریافت فایل index.html جدید برای انتشار</button>
+    <button class="add-new-btn" id="resetBtn" onclick="resetDraft()" style="display:none;">حذف پیش‌نویس و نمایش نسخه منتشرشده</button>
+    <div class="curr-note" id="exportMsg"></div>
+  </div>
+
+  <div class="ad-slot">فضای تبلیغات — این بخش رو می‌تونی به گوگل ادسنس یا تبلیغ‌دهنده دیگه وصل کنی</div>
+
+  <main>
+    <div id="postsContainer"></div>
+    <div id="emptyMsg" style="display:none;text-align:center;color:var(--muted);">هنوز پستی اضافه نشده.</div>
+  </main>
+
+  <footer>ساخته شده توسط سعد بلوچ</footer>
+
+<script type="application/json" id="siteData">
+{
+  "updated": "۱۵ آذر ۱۴۰۵",
+  "market": [
+    {
+      "code": "USD",
+      "name": "دلار آمریکا",
+      "val": "292,000"
+    },
+    {
+      "code": "EUR",
+      "name": "یورو",
+      "val": "319,000"
+    },
+    {
+      "code": "GBP",
+      "name": "پوند انگلیس",
+      "val": "376,000"
+    },
+    {
+      "code": "AED",
+      "name": "درهم امارات",
+      "val": "79,700"
+    },
+    {
+      "code": "TRY",
+      "name": "لیر ترکیه",
+      "val": "5,710"
+    },
+    {
+      "code": "CAD",
+      "name": "دلار کانادا",
+      "val": "206,000"
+    }
+  ],
+  "products": [
+    {
+      "id": 1,
+      "name": "PS5 Slim Digital (۸۲۵ گیگ)",
+      "price": "210,000,000 تومان",
+      "category": "console"
+    },
+    {
+      "id": 2,
+      "name": "PS5 Slim دیسک‌خور (۱ ترابایت)",
+      "price": "204,000,000 تومان",
+      "category": "console"
+    },
+    {
+      "id": 3,
+      "name": "PS5 Pro (۲ ترابایت)",
+      "price": "365,000,000 تومان",
+      "category": "console"
+    }
+  ],
+  "posts": [
+    {
+      "id": 1,
+      "title": "به وبلاگ من خوش اومدی",
+      "body": "این اولین پست وبلاگمه. این‌جا قراره درباره چیزهایی که بهشون علاقه دارم بنویسم.",
+      "date": "اولین نوشته"
+    }
+  ]
+}
+</script>
+<script>
+  // ====================== تنظیمات مدیر ======================
+  // رمز مدیر — همونیه که خودت خواستی. اگه خواستی عوضش کنی همین‌جا تغییرش بده.
+  const ADMIN_PASSWORD = "saad baloch 5370";
+  let isOwner = false;
+  let SHARED = null; // داده‌ی مشترک از فایل data.json 
+
+  // ====================== نرخ ارز زنده ======================
+  // این API رایگانه و نیاز به کلید نداره؛ نرخ‌ها نسبت به دلار آمریکاست
+  async function loadRates(){
+    const grid = document.getElementById('currGrid');
+    const note = document.getElementById('currNote');
+    try{
+      const res = await fetch('https://open.er-api.com/v6/latest/USD');
+      const data = await res.json();
+      if(data.result !== 'success') throw new Error('bad response');
+      const wanted = [
+        {code:'EUR', name:'یورو'},
+        {code:'GBP', name:'پوند انگلیس'},
+        {code:'AED', name:'درهم امارات'},
+        {code:'TRY', name:'لیر ترکیه'},
+        {code:'CNY', name:'یوان چین'},
+        {code:'JPY', name:'ین ژاپن'}
+      ];
+      grid.innerHTML = '';
+      const usdCard = document.createElement('div');
+      usdCard.className = 'curr-card';
+      usdCard.innerHTML = `<div class="code">USD — دلار آمریکا</div><div class="val">1.00 (مبنا)</div>`;
+      grid.appendChild(usdCard);
+
+      // نرخ تومان (از نرخ رسمی ریال ایران، تقسیم بر ۱۰ — این نرخ رسمیه نه نرخ بازار آزاد)
+      if(data.rates['IRR']){
+        const tomanCard = document.createElement('div');
+        tomanCard.className = 'curr-card';
+        const tomanVal = (data.rates['IRR']/10).toLocaleString('en-US',{maximumFractionDigits:0});
+        tomanCard.innerHTML = `<div class="code">IRT — تومان (نرخ رسمی)</div><div class="val">${tomanVal}</div>`;
+        grid.appendChild(tomanCard);
+      }
+
+      wanted.forEach(w=>{
+        const rate = data.rates[w.code];
+        const div = document.createElement('div');
+        div.className = 'curr-card';
+        const codeEl = document.createElement('div');
+        codeEl.className = 'code';
+        codeEl.textContent = w.code + ' — ' + w.name;
+        const valEl = document.createElement('div');
+        valEl.className = 'val';
+        valEl.textContent = rate ? rate.toFixed(3) : '—';
+        div.appendChild(codeEl);
+        div.appendChild(valEl);
+        grid.appendChild(div);
+      });
+      note.textContent = 'نرخ‌ها نسبت به یک دلار آمریکاست و هر بار بارگذاری صفحه به‌روز می‌شه. نرخ تومان همون نرخ رسمیه، نه نرخ بازار آزاد — برای نرخ بازار آزاد تومان یه API داخلی جدا لازمه.';
+    }catch(e){
+      grid.textContent = 'دریافت نرخ زنده ممکن نشد (اتصال اینترنت یا سرویس رو چک کن).';
+    }
+  }
+  loadRates();
+
+  // ====================== ورود بازدیدکننده (نمایشی) ======================
+  let currentPhone = '';
+  function openLogin(){
+    document.getElementById('loginOverlay').classList.add('open');
+    document.getElementById('stepPhone').style.display='block';
+    document.getElementById('stepCode').style.display='none';
+    document.getElementById('phoneMsg').textContent='';
+  }
+  function closeLogin(){ document.getElementById('loginOverlay').classList.remove('open'); }
+  function sendCode(){
+    const phone = document.getElementById('phoneInput').value.trim();
+    if(!/^09\d{9}$/.test(phone)){
+      document.getElementById('phoneMsg').textContent = 'شماره رو درست وارد کن (مثال: 09123456789)';
+      return;
+    }
+    currentPhone = phone;
+    document.getElementById('stepPhone').style.display='none';
+    document.getElementById('stepCode').style.display='block';
+    document.getElementById('codeMsg').textContent = 'این نسخه نمایشیه — کد تست: 1234 (برای کد واقعی پیامکی به سرویس پیامک نیاز داری)';
+  }
+  function verifyCode(){
+    const code = document.getElementById('codeInput').value.trim();
+    if(code === '1234'){
+      document.getElementById('codeMsg').textContent = 'خوش آمدی، ' + currentPhone + '!';
+      setTimeout(closeLogin, 1200);
+    } else {
+      document.getElementById('codeMsg').textContent = 'کد اشتباهه. (کد تست همیشه 1234 هست)';
+    }
+  }
+
+  // ====================== ورود مدیر سایت ======================
+  function openOwner(){
+    document.getElementById('ownerOverlay').classList.add('open');
+    document.getElementById('ownerMsg').textContent='';
+  }
+  function closeOwner(){ document.getElementById('ownerOverlay').classList.remove('open'); }
+  function ownerLogin(){
+    const pass = document.getElementById('ownerPass').value;
+    if(pass === ADMIN_PASSWORD){
+      isOwner = true;
+      localStorage.setItem('isOwnerSession','1');
+      showOwnerControls();
+      closeOwner();
+      renderPosts();
+      renderProducts();
+    } else {
+      document.getElementById('ownerMsg').textContent = 'رمز اشتباهه.';
+    }
+  }
+  function showOwnerControls(){
+    document.getElementById('adminBtn').style.display='inline-block';
+    document.getElementById('addProdBtn').style.display='block';
+    document.getElementById('exportBtn').style.display='block';
+    document.getElementById('resetBtn').style.display='block';
+    document.getElementById('ownerBtn').textContent = 'سعد (وارد شدی)';
+  }
+  if(localStorage.getItem('isOwnerSession') === '1'){
+    isOwner = true;
+    showOwnerControls();
+  }
+  function ownerLogout(){
+    isOwner = false;
+    localStorage.removeItem('isOwnerSession');
+    location.reload();
+  }
+
+  // ====================== مدیریت پست‌ها (ذخیره در همین مرورگر) ======================
+  let editingId = null;
+  function loadPosts(){
+    if(isOwner){ const raw = localStorage.getItem('blogPosts'); if(raw) return JSON.parse(raw); }
+    if(SHARED && Array.isArray(SHARED.posts)) return SHARED.posts;
+    return [
+      {id:1, title:'به وبلاگ من خوش اومدی', body:'این اولین پست وبلاگمه. این‌جا قراره درباره چیزهایی که بهشون علاقه دارم بنویسم.', date:'اولین نوشته'}
+    ];
+  }
+  function savePosts(posts){ localStorage.setItem('blogPosts', JSON.stringify(posts)); }
+
+  function renderPosts(){
+    const posts = loadPosts();
+    const container = document.getElementById('postsContainer');
+    const empty = document.getElementById('emptyMsg');
+    container.innerHTML = '';
+    if(posts.length === 0){ empty.style.display='block'; return; }
+    empty.style.display='none';
+    posts.slice().reverse().forEach(p=>{
+      const art = document.createElement('article');
+      art.className = 'post';
+      const dateEl = document.createElement('div'); dateEl.className='date'; dateEl.textContent = p.date;
+      const h2 = document.createElement('h2'); h2.textContent = p.title;
+      const body = document.createElement('p'); body.textContent = p.body;
+      art.appendChild(dateEl); art.appendChild(h2); art.appendChild(body);
+      if(isOwner){
+        const row = document.createElement('div');
+        row.style.display='flex'; row.style.gap='8px'; row.style.marginTop='12px';
+        const editBtn = document.createElement('button');
+        editBtn.textContent='ویرایش';
+        editBtn.style.cssText='font-size:0.8rem;padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer;';
+        editBtn.onclick = ()=>openAdmin(p.id);
+        const delBtn = document.createElement('button');
+        delBtn.textContent='حذف';
+        delBtn.style.cssText = editBtn.style.cssText;
+        delBtn.onclick = ()=>{
+          const all = loadPosts().filter(x=>x.id!==p.id);
+          savePosts(all); renderPosts();
+        };
+        row.appendChild(editBtn); row.appendChild(delBtn);
+        art.appendChild(row);
+      }
+      container.appendChild(art);
+    });
+  }
+  renderPosts();
+
+  function openAdmin(id){
+    if(!isOwner){ return; }
+    editingId = id || null;
+    document.getElementById('adminOverlay').classList.add('open');
+    document.getElementById('adminMsg').textContent='';
+    if(id){
+      const post = loadPosts().find(p=>p.id===id);
+      document.getElementById('adminTitle').textContent = 'ویرایش پست';
+      document.getElementById('postTitle').value = post.title;
+      document.getElementById('postBody').value = post.body;
+    } else {
+      document.getElementById('adminTitle').textContent = 'پست جدید';
+      document.getElementById('postTitle').value = '';
+      document.getElementById('postBody').value = '';
+    }
+  }
+  function closeAdmin(){ document.getElementById('adminOverlay').classList.remove('open'); }
+  function savePost(){
+    const title = document.getElementById('postTitle').value.trim();
+    const body = document.getElementById('postBody').value.trim();
+    if(!title || !body){
+      document.getElementById('adminMsg').textContent = 'عنوان و متن رو پر کن.';
+      return;
+    }
+    let posts = loadPosts();
+    if(editingId){
+      posts = posts.map(p=> p.id===editingId ? {...p, title, body} : p);
+    } else {
+      const newId = posts.length ? Math.max(...posts.map(p=>p.id))+1 : 1;
+      posts.push({id:newId, title, body, date: new Date().toLocaleDateString('fa-IR')});
+    }
+    savePosts(posts);
+    closeAdmin();
+    renderPosts();
+  }
+
+  // ====================== محصولات گیمینگ ======================
+  let editingProdId = null;
+  function loadProducts(){
+    if(isOwner){ const raw = localStorage.getItem('gamingProducts'); if(raw) return JSON.parse(raw); }
+    if(SHARED && Array.isArray(SHARED.products)) return SHARED.products;
+    return [{"id": 1, "name": "PS5 Slim Digital (۸۲۵ گیگ)", "price": "210,000,000 تومان", "category": "console"}, {"id": 2, "name": "PS5 Slim دیسک‌خور (۱ ترابایت)", "price": "204,000,000 تومان", "category": "console"}, {"id": 3, "name": "PS5 Pro (۲ ترابایت)", "price": "365,000,000 تومان", "category": "console"}];
+  }
+
+  // آیکون‌های ساده و عمومی (نه لوگوی رسمی هیچ برندی) — فقط برای زیبایی بصری وقتی عکس واقعی ثبت نشده
+  function categoryIcon(category){
+    if(category === 'controller'){
+      return `<svg viewBox="0 0 64 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="4" y="10" width="56" height="22" rx="11" fill="var(--accent)" opacity="0.85"/>
+        <circle cx="18" cy="21" r="4" fill="var(--surface)"/>
+        <circle cx="46" cy="17" r="3" fill="var(--surface)"/>
+        <circle cx="46" cy="25" r="3" fill="var(--surface)"/>
+        <circle cx="42" cy="21" r="3" fill="var(--surface)"/>
+        <circle cx="50" cy="21" r="3" fill="var(--surface)"/>
+      </svg>`;
+    }
+    // پیش‌فرض: کنسول بازی
+    return `<svg viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="8" y="8" width="48" height="32" rx="6" fill="var(--accent)" opacity="0.85"/>
+      <rect x="14" y="16" width="36" height="4" rx="2" fill="var(--surface)"/>
+      <rect x="14" y="24" width="20" height="4" rx="2" fill="var(--surface)"/>
+    </svg>`;
+  }
+  function saveProducts(list){ localStorage.setItem('gamingProducts', JSON.stringify(list)); }
+
+  function renderProducts(){
+    const all = loadProducts();
+    const q = (document.getElementById('prodSearch').value || '').trim().toLowerCase();
+    const filtered = q ? all.filter(p=>p.name.toLowerCase().includes(q)) : all;
+    const grid = document.getElementById('prodGrid');
+    grid.innerHTML = '';
+    if(filtered.length === 0){
+      grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--muted);">محصولی پیدا نشد.</div>';
+      return;
+    }
+    filtered.forEach(p=>{
+      const card = document.createElement('div');
+      card.className = 'prod-card';
+      const icon = document.createElement('div');
+      icon.className = 'icon';
+      if(p.image){
+        const img = document.createElement('img');
+        img.src = p.image;
+        img.style.cssText = 'width:100%;height:100%;object-fit:contain;border-radius:8px;';
+        icon.appendChild(img);
+      } else {
+        icon.innerHTML = categoryIcon(p.category);
+      }
+      const name = document.createElement('div'); name.className='name'; name.textContent = p.name;
+      const price = document.createElement('div'); price.className='price'; price.textContent = p.price;
+      card.appendChild(icon); card.appendChild(name); card.appendChild(price);
+      if(isOwner){
+        const row = document.createElement('div');
+        row.className = 'prod-edit';
+        const editBtn = document.createElement('button');
+        editBtn.textContent = 'ویرایش قیمت';
+        editBtn.onclick = ()=>openProdAdmin(p.id);
+        const delBtn = document.createElement('button');
+        delBtn.textContent = 'حذف';
+        delBtn.onclick = ()=>{
+          saveProducts(loadProducts().filter(x=>x.id!==p.id));
+          renderProducts();
+        };
+        row.appendChild(editBtn); row.appendChild(delBtn);
+        card.appendChild(row);
+      }
+      grid.appendChild(card);
+    });
+  }
+  renderProducts();
+
+  function openProdAdmin(id){
+    if(!isOwner) return;
+    editingProdId = id || null;
+    document.getElementById('prodAdminOverlay').classList.add('open');
+    document.getElementById('prodAdminMsg').textContent='';
+    document.getElementById('prodImageFile').value = '';
+    if(id){
+      const p = loadProducts().find(x=>x.id===id);
+      document.getElementById('prodAdminTitle').textContent = 'ویرایش محصول';
+      document.getElementById('prodName').value = p.name;
+      document.getElementById('prodPrice').value = p.price;
+      window._currentProdImage = p.image || null;
+    } else {
+      document.getElementById('prodAdminTitle').textContent = 'محصول جدید';
+      document.getElementById('prodName').value = '';
+      document.getElementById('prodPrice').value = '';
+      window._currentProdImage = null;
+    }
+  }
+  function closeProdAdmin(){ document.getElementById('prodAdminOverlay').classList.remove('open'); }
+  function saveProduct(){
+    const name = document.getElementById('prodName').value.trim();
+    const price = document.getElementById('prodPrice').value.trim();
+    if(!name || !price){
+      document.getElementById('prodAdminMsg').textContent = 'اسم و قیمت رو پر کن.';
+      return;
+    }
+    const fileInput = document.getElementById('prodImageFile');
+    const file = fileInput.files && fileInput.files[0];
+    function finishSave(imageData){
+      let list = loadProducts();
+      if(editingProdId){
+        list = list.map(p=> p.id===editingProdId ? {...p, name, price, image: imageData !== undefined ? imageData : p.image} : p);
+      } else {
+        const newId = list.length ? Math.max(...list.map(p=>p.id))+1 : 1;
+        list.push({id:newId, name, price, image: imageData || null});
+      }
+      saveProducts(list);
+      closeProdAdmin();
+      renderProducts();
+    }
+    if(file){
+      const reader = new FileReader();
+      reader.onload = ()=> finishSave(reader.result);
+      reader.readAsDataURL(file);
+    } else {
+      finishSave(window._currentProdImage || undefined);
+    }
+  }
+  // ====================== داده‌ی مشترک (بلوک siteData بالای همین اسکریپت) ======================
+  // همه‌ی بازدیدکننده‌ها قیمت‌ها و پست‌ها رو از همین بلوک می‌خونن.
+  // وقتی مدیر هستی، تغییرهات پیش‌نویس توی مرورگر خودته تا فایل جدید رو منتشر کنی.
+  function loadShared(){
+    try{ SHARED = JSON.parse(document.getElementById('siteData').textContent); }
+    catch(e){ SHARED = null; }
+    renderPosts(); renderProducts(); renderMarket();
+  }
+  function renderMarket(){
+    const grid = document.getElementById('marketGrid');
+    const note = document.getElementById('marketNote');
+    grid.textContent = '';
+    const list = (SHARED && Array.isArray(SHARED.market)) ? SHARED.market : [];
+    if(!list.length){ note.textContent=''; return; }
+    list.forEach(r=>{
+      const div = document.createElement('div'); div.className='curr-card';
+      const c = document.createElement('div'); c.className='code'; c.textContent = r.code + ' — ' + r.name;
+      const v = document.createElement('div'); v.className='val'; v.textContent = r.val + ' تومان';
+      div.appendChild(c); div.appendChild(v); grid.appendChild(div);
+    });
+    note.textContent = 'نرخ بازار آزاد ایران، به‌روزرسانی: ' + (SHARED.updated || '—') + ' (تقریبی)';
+  }
+  async function exportData(){
+    const msg = document.getElementById('exportMsg');
+    try{
+      const res = await fetch(location.href.split('#')[0].split('?')[0], {cache:'no-store'});
+      let html = await res.text();
+      const data = {
+        updated: new Date().toLocaleDateString('fa-IR'),
+        market: (SHARED && SHARED.market) || [],
+        products: loadProducts(),
+        posts: loadPosts()
+      };
+      const json = JSON.stringify(data, null, 2).replace(/</g, '\\u003c');
+      html = html.replace(/(<script type="application\/json" id="siteData">)[\s\S]*?(<\/script>)/, (m,x,y)=> x + '\n' + json + '\n' + y);
+      const blob = new Blob([html], {type:'text/html'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'index.html';
+      document.body.appendChild(a); a.click(); a.remove();
+      msg.textContent = 'فایل index.html جدید دانلود شد. اون رو توی گیت‌هاب آپلود کن تا جایگزین قبلی بشه؛ بعد از چند دقیقه برای همه عوض می‌شه.';
+    }catch(e){
+      msg.textContent = 'ساخت فایل نشد. دوباره امتحان کن.';
+    }
+  }
+  function resetDraft(){
+    localStorage.removeItem('gamingProducts');
+    localStorage.removeItem('blogPosts');
+    location.reload();
+  }
+  loadShared();
+</script>
+</body>
+</html>
